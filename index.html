@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Haiii</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600&family=Quicksand:wght@500;700&display=swap');
+
+        * { box-sizing: border-box; }
+
+        body {
+            font-family: 'Quicksand', sans-serif;
+            background: linear-gradient(135deg, #ffe5ec 0%, #ffcad4 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+
+        .card {
+            background-color: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 30px 25px;
+            border-radius: 25px;
+            box-shadow: 0 15px 35px rgba(255, 77, 109, 0.15);
+            text-align: center;
+            max-width: 420px;
+            width: 100%;
+            border: 2px solid #fff;
+        }
+
+        .frame-foto {
+            width: 100%;
+            height: 300px;
+            object-fit: cover;
+            border-radius: 15px;
+            margin-bottom: 15px;
+        }
+
+        h1 {
+            font-family: 'Fredoka', sans-serif;
+            color: #ff4d6d;
+            font-size: 24px;
+            margin: 0 0 10px 0;
+        }
+
+        p {
+            color: #5c5c5c;
+            font-size: 15px;
+            line-height: 1.5;
+            margin-bottom: 20px;
+        }
+
+        /* Styling Tombol Utama */
+        .btn-wrapper {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            height: 50px;
+            position: relative;
+        }
+
+        button {
+            font-family: 'Fredoka', sans-serif;
+            font-size: 16px;
+            padding: 10px 25px;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .btn-pink {
+            background-color: #ff4d6d;
+            color: white;
+        }
+
+        .btn-pink:hover {
+            background-color: #ff758f;
+            transform: translateY(-2px);
+        }
+
+        #btnGak {
+            background-color: #e0e0e0;
+            color: #666;
+            position: absolute;
+            transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        /* Sesi Tanya Jawab (Q&A) */
+        .qa-section {
+            display: none;
+            flex-direction: column;
+            gap: 15px;
+            text-align: left;
+            animation: slideIn 0.4s ease;
+        }
+
+        .question-title {
+            font-weight: 700;
+            color: #ff4d6d;
+            margin-bottom: 5px;
+        }
+
+        .option-btn {
+            background-color: #fff;
+            border: 2px solid #ffcad4;
+            color: #5c5c5c;
+            text-align: left;
+            padding: 12px 15px;
+            font-family: 'Quicksand', sans-serif;
+            font-weight: 600;
+            width: 100%;
+            margin-bottom: 8px;
+            border-radius: 10px;
+        }
+
+        .option-btn:hover {
+            background-color: #ffe5ec;
+            border-color: #ff4d6d;
+        }
+
+        /* Input Jadwal */
+        .form-date {
+            display: none;
+            flex-direction: column;
+            gap: 12px;
+            text-align: left;
+            animation: slideIn 0.4s ease;
+        }
+
+        .form-date label {
+            font-weight: 700;
+            color: #ff758f;
+            font-size: 14px;
+        }
+
+        .form-date input {
+            font-family: 'Quicksand', sans-serif;
+            padding: 12px;
+            border: 2px solid #ffcad4;
+            border-radius: 12px;
+            outline: none;
+            background-color: #fff5f6;
+        }
+
+        /* Animasi */
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+    </style>
+</head>
+<body>
+
+<audio id="musikKencan" src="tulus.mp3" loop></audio>
+
+<div class="card">
+    <img src="sabrina.gif" alt="Kencan Kita" class="frame-foto" id="mainFoto">
+    <h1 id="judul"> Wanna hang out this weekend?✨</h1>
+    <p id="pesan">Hai Denisaa, Kenalin aku hazrul. aku buat website kecil kecilan ini untuk ajak kamu keluar main, Kalau kamu bersedia silahkan isi ya 🥰 </p>
+    
+    <div class="btn-wrapper" id="tahapAwal">
+        <button class="btn-pink" onclick="mulaiTanyaJawab()">Mau!</button>
+        <button id="btnGak" onmouseover="kabur()" onclick="kabur()">Gak Mau</button>
+    </div>
+
+    <div class="qa-section" id="tahapQA">
+        <div id="kontenPertanyaan">
+            </div>
+    </div>
+
+    <div class="form-date" id="tahapJadwal">
+        <div>
+            <label for="tanggal">Hari & Tanggal Berapa?</label>
+            <input type="date" id="tanggal" required>
+        </div>
+        <div>
+            <label for="waktu">Jam Berapa Aku Jemput?</label>
+            <input type="time" id="waktu" required>
+        </div>
+        <button class="btn-pink" style="width:100%; margin-top:10px;" onclick="kunciJadwal()">Kunci Jadwal Kita! 🚀</button>
+    </div>
+</div>
+
+<script>
+    // Data Pertanyaan Sesi Tanya Jawab
+    const daftarPertanyaan = [
+        {
+            pertanyaan: "Pertama, kamu sedang ingin melakukan perjalanan seperti apa?",
+            pilihan: ["Kulineran hunting makanan enak 🍔", "Jalan santai/ke taman 🌸", "Main game / ke timezone / nonton 🎬"]
+        },
+        {
+            pertanyaan: "Nanti kita enaknya berangkat naik apa nih?",
+            pilihan: ["Naik motor  🏍️", "Naik Beat Anggora 🏍️", "Terserah kamu yang jemput pokoknya duduk manis ✨"]
+        },
+        {
+            pertanyaan: "Terakhir, setelah jalan nanti mau langsung pulang atau extend?",
+            pilihan: ["Langsung pulang istirahat 🏡", "Cari kopi/es krim dulu sebelum pulang 🍦", "Gak mau pulang maunya bareng terus bwahaha 🤪"]
+        }
+    ];
+
+    let indeksPertanyaanSekarang = 0;
+    let hasilJawaban = [];
+
+    // Fungsi tombol "Gak Mau" kabur
+    function kabur() {
+        const btnGak = document.getElementById('btnGak');
+        const maxX = window.innerWidth - btnGak.clientWidth - 40;
+        const maxY = window.innerHeight - btnGak.clientHeight - 40;
+        
+        const randomX = Math.floor(Math.random() * maxX);
+        const randomY = Math.floor(Math.random() * maxY);
+        
+        btnGak.style.position = 'fixed';
+        btnGak.style.left = randomX + 'px';
+        btnGak.style.top = randomY + 'px';
+    }
+
+    // Fungsi transisi ke Sesi Tanya Jawab + PUTAR MUSIK
+    function mulaiTanyaJawab() {
+        // Memutar musik saat tombol 'Mau!' diklik
+        const musik = document.getElementById('musikKencan');
+        musik.play().catch(error => {
+            console.log("Musik gagal diputar otomatis karena aturan browser:", error);
+        });
+
+        document.getElementById('tahapAwal').style.display = 'none';
+        document.getElementById('tahapQA').style.display = 'flex';
+        tampilkanPertanyaan();
+    }
+
+    // Fungsi menampilkan pertanyaan satu per satu
+    function tampilkanPertanyaan() {
+        const areaQA = document.getElementById('kontenPertanyaan');
+        const dataSekarang = daftarPertanyaan[indeksPertanyaanSekarang];
+        
+        document.getElementById('judul').innerText = `Kuis  (Pertanyaan ${indeksPertanyaanSekarang + 1}/3) 📋`;
+        document.getElementById('pesan').innerText = "Jawab dulu pertanyaan di bawah ini dengan jujur ya!";
+
+        let htmlPertanyaan = `<p class="question-title">${dataSekarang.pertanyaan}</p>`;
+        dataSekarang.pilihan.forEach((pilihan, indeks) => {
+            htmlPertanyaan += `<button class="option-btn" onclick="pilihJawaban('${pilihan}')">${pilihan}</button>`;
+        });
+
+        areaQA.innerHTML = htmlPertanyaan;
+    }
+
+    // Fungsi menangkap jawaban kuis
+    function pilihJawaban(jawabanTerpilih) {
+        hasilJawaban.push(jawabanTerpilih);
+        indeksPertanyaanSekarang++;
+
+        if (indeksPertanyaanSekarang < daftarPertanyaan.length) {
+            tampilkanPertanyaan();
+        } else {
+            bukaMenuTanggal();
+        }
+    }
+
+    // Fungsi membuka input tanggal
+    function bukaMenuTanggal() {
+        document.getElementById('tahapQA').style.display = 'none';
+        document.getElementById('tahapJadwal').style.display = 'flex';
+        
+        document.getElementById('judul').innerText = "Yesss, Hampir Selesai! 🥰";
+        document.getElementById('pesan').innerText = "Preferensi Jalan kamu sudah disimpan. Sekarang tentukan tanggal bebas kamu:";
+    }
+
+    // Fungsi submit akhir jadwal
+    function kunciJadwal() {
+        const tgl = document.getElementById('tanggal').value;
+        const jam = document.getElementById('waktu').value;
+
+        if (!tgl || !jam) {
+            alert("Tanggal dan jam diisi dulu dong manis! 😜");
+            return;
+        }
+
+        const opsi = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+        const tglFormat = new Date(tgl).toLocaleDateString('id-ID', opsi);
+
+        document.getElementById('judul').innerText = "Jadwal Terkunci! 🔒❤️";
+        document.getElementById('tahapJadwal').style.display = 'none';
+        
+        document.getElementById('pesan').innerHTML = `
+            <b>Rencana Kencan Kita:</b><br>
+            📌 Aktivitas: ${hasilJawaban[0]}<br>
+            📌 Transportasi: ${hasilJawaban[1]}<br>
+            📌 Agenda Akhir: ${hasilJawaban[2]}<br><br>
+            <b>Fix Ketemuan Pada:</b><br>
+            📅 <b>${tglFormat}</b><br>
+            ⏰ <b>Jam ${jam} WIB</b><br><br>
+            <i>Screenshots ini lalu kirim ke  aku ya! See you! ✨</i>
+        `;
+    }
+</script>
+
+</body>
+</html>
